@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Analytics Dashboard</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f7f7f7;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    canvas {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>📊 Analytics Dashboard</h2>
+
+  <canvas id="lineChart" width="600" height="300"></canvas>
+  <br><br>
+  <canvas id="barChart" width="600" height="300"></canvas>
+
+  <script>
+    // ⚠️ API key (later move this to env or backend)
+    const API_KEY = "iazBrr8lWHscfxopzPk5L6irDjpw7U3-iIctCaWVQjs";
+
+    /* ---------------- LINE CHART ---------------- */
+    fetch(`/analytics/events-line?minutes=30`, {
+      headers: {
+        "x-api-key": API_KEY
+      }
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("Line chart API failed");
+      return res.json();
+    })
+    .then(data => {
+      if (!data.data || data.data.length === 0) {
+        console.warn("No data for line chart");
+        return;
+      }
+
+      new Chart(document.getElementById("lineChart"), {
+        type: "line",
+        data: {
+          labels: data.data.map(d => d.time),
+          datasets: [{
+            label: "Events Over Time",
+            data: data.data.map(d => d.count),
+            borderColor: "blue",
+            fill: false
+          }]
+        }
+      });
+    })
+    .catch(err => {
+      console.error("Line chart error:", err);
+    });
+
+    /* ---------------- BAR CHART ---------------- */
+    fetch(`/analytics/events-bar`, {
+      headers: {
+        "x-api-key": API_KEY
+      }
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("Bar chart API failed");
+      return res.json();
+    })
+    .then(data => {
+      if (!data.data || data.data.length === 0) {
+        console.warn("No data for bar chart");
+        return;
+      }
+
+      new Chart(document.getElementById("barChart"), {
+        type: "bar",
+        data: {
+          labels: data.data.map(d => d.event),
+          datasets: [{
+            label: "Events by Type",
+            data: data.data.map(d => d.count),
+            backgroundColor: "orange"
+          }]
+        }
+      });
+    })
+    .catch(err => {
+      console.error("Bar chart error:", err);
+    });
+  </script>
+
+</body>
+</html>
